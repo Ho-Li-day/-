@@ -366,11 +366,12 @@
 <body>
     <div class="container">
         <div class="header-section">
-            <h1>产状智能提取转换工具</h1>
+            <h1>产状提取转换工具</h1>
             <div class="bubble-container">
                 <div class="bubble">随意大段输入</div>
                 <div class="bubble">输出格式可调</div>
-                <div class="bubble">方便频次统计</div>
+                <div class="bubble">频次统计方便</div>
+                <div class="bubble">产状格式互转</div>
             </div>
         </div>
         
@@ -731,12 +732,27 @@
 
         function checkQuadrant(strikeRange, strikeDir, dipDir) {
             const angle = parseFloat(strikeRange);
-            // 处理特殊产状（南北或东西向）
-            if (angle === 0) return dipDir === 'E' || dipDir === 'W';
-            if (angle === 90) return dipDir === 'S' || dipDir === 'N';
             
-            if (strikeDir === 'E') return dipDir === 'SE' || dipDir === 'NW';
-            if (strikeDir === 'W') return dipDir === 'NE' || dipDir === 'SW';
+            // 1. 处理边界情况 (正南北或正东西)
+            // 当走向接近正北 (0°) 时，倾向方位可以是东、西或与之相邻的四个象限
+            if (angle === 0) {
+                return ['E', 'W', 'NE', 'NW', 'SE', 'SW'].includes(dipDir);
+            }
+            // 当走向接近正东 (90°) 时，倾向方位可以是南、北或与之相邻的四个象限
+            if (angle === 90) {
+                return ['N', 'S', 'NE', 'NW', 'SE', 'SW'].includes(dipDir);
+            }
+
+            // 2. 处理常规象限逻辑
+            if (strikeDir === 'E') {
+                // N...E 走向，倾向应在 NW 或 SE 象限
+                return dipDir === 'NW' || dipDir === 'SE';
+            }
+            if (strikeDir === 'W') {
+                // N...W 走向，倾向应在 NE 或 SW 象限
+                return dipDir === 'NE' || dipDir === 'SW';
+            }
+            
             return true;
         }
 
